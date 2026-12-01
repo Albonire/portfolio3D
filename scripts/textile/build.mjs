@@ -10,7 +10,7 @@ const THREAD = "#ad9a72";
 const THREAD_FINE = "#bfae8a";
 const NAVY = "#1f3a5f";
 const INK = "#0f172a";
-const CREAM = "#f7f1e3";
+const CREAM = "#fcfcfb";
 const SHADOW = "#4a3a1c";
 
 function mulberry32(seed) {
@@ -105,11 +105,11 @@ function frame(seed, { corner = 12, edge = 46, color, width, stitch, gap, wobble
   return svg(size, size, threadGroup(parts.join(""), { color, width, relief }));
 }
 
-// Lino: dos ruidos estirados (fibras de la urdimbre y de la trama, con sus grosores irregulares). El filtro se
-// rasteriza una vez por tesela.
+// Lino blanqueado: dos ruidos estirados (fibras de la urdimbre y de la trama, muy tenues y desaturadas). El filtro
+// se rasteriza una vez por tesela.
 function linen() {
   const fibre = (id, freq, seed) =>
-    `<filter id='${id}' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='2' seed='${seed}' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .11 .27 0 0 0 -.096'/></filter>`;
+    `<filter id='${id}' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='2' seed='${seed}' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .48 0 0 0 0 .45 0 0 0 0 .40 .082 0 0 0 -.031'/></filter>`;
   return svg(
     256,
     256,
@@ -117,12 +117,12 @@ function linen() {
   );
 }
 
-// Cruce de hilos (tafetán): cada hilo pasa una vez por encima y una por debajo.
+// Cruce de hilos muy tenue (tafetán): cada hilo pasa una vez por encima y una por debajo sin generar moiré sobre texto.
 function plainWeave() {
   return svg(
     6,
     6,
-    `<g fill='${SHADOW}'><path d='M0 2.5h3v.5H0zM3 5.5h3v.5H3z' fill-opacity='.07'/><path d='M2.5 3h.5v3h-.5zM5.5 0h.5v3h-.5z' fill-opacity='.05'/></g>`,
+    `<g fill='#6b6356'><path d='M0 2.5h3v.5H0zM3 5.5h3v.5H3z' fill-opacity='.022'/><path d='M2.5 3h.5v3h-.5zM5.5 0h.5v3h-.5z' fill-opacity='.016'/></g>`,
   );
 }
 

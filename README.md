@@ -111,8 +111,7 @@ es de otra persona. **Antes de publicar el sitio con este modo hay que cambiarlo
 su autor.** El video no se pide hasta encender el modo, con movimiento reducido queda quieto en su primer fotograma y
 al apagarlo se pausa y se oculta.
 
-La intensidad del video es la opacidad de `.sunny-layer[data-on="true"]` en `app/globals.css` (0,58; con 1 es el original
-de dany).
+La intensidad del video es la opacidad de `.sunny-layer[data-on="true"]` en `app/globals.css` (0,48 sobre lino blanco `#fcfcfb`; con 1 es el original de dany).
 
 ### Tejido hecho a mano
 

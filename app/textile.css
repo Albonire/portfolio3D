@@ -25,6 +25,7 @@
       z-index: -1;
       pointer-events: none;
       background-image: var(--tx-weave), var(--tx-linen);
+      opacity: 0.72;
     }
 
     /* Costuras: la línea de 1 px se queda (transparente, para no mover nada) y encima va el hilván. */
@@ -100,7 +101,7 @@
       inset: 2px;
       border: 1px solid transparent;
       border-image: var(--tx-frame-cream) 8 / 8px / 0 round;
-      opacity: 0.8;
+      opacity: 0.85;
       pointer-events: none;
     }
 
@@ -168,10 +169,10 @@
     & .tx-patchwork > .tx-patch {
       border-width: 1px;
       border-style: solid;
-      background-color: rgb(120 95 40 / 0.06);
+      background-color: rgb(148 134 108 / 0.035);
     }
     & .tx-patchwork > .tx-patch:nth-child(even) {
-      background-color: rgb(120 95 40 / 0.12);
+      background-color: rgb(148 134 108 / 0.075);
     }
 
     /* "Ahora" en el horario: un alfiler. */
@@ -193,7 +194,7 @@
 
     /* El interruptor: un botón de camisa en su ojal. */
     & .tx-buttonhole {
-      outline: 1px dashed rgb(247 241 227 / 0.75);
+      outline: 1px dashed color-mix(in srgb, var(--color-paper) 82%, transparent);
       outline-offset: -3px;
     }
     & .tx-button {
@@ -212,7 +213,7 @@
       display: block;
       height: 50px;
       /* De arriba abajo: la cenefa, el borde de la tela (con su sombra) y los flecos sobre lo que hay debajo. */
-      background-image: var(--tx-cenefa), var(--tx-fringe), linear-gradient(rgb(74 58 28 / 0.22), rgb(74 58 28 / 0.07) 5px);
+      background-image: var(--tx-cenefa), var(--tx-fringe), linear-gradient(rgb(74 58 28 / 0.1), rgb(74 58 28 / 0.025) 5px);
       background-repeat: repeat-x, repeat-x, no-repeat;
       background-position:
         0 0,
