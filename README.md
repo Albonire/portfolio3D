@@ -114,14 +114,11 @@ es de otra persona. **Antes de publicar el sitio con este modo hay que cambiarlo
 su autor.** El video no se pide hasta encender el modo, con movimiento reducido queda quieto en su primer fotograma y
 al apagarlo se pausa y se oculta.
 
-La intensidad del video es la opacidad de `.sunny-layer[data-on="true"]` en `app/globals.css` (0,58; con 1 es el original
-de dany).
+La intensidad del video es la opacidad de `.sunny-layer[data-on="true"]` en `app/globals.css` (0,48 sobre lino blanco `#fcfcfb`; con 1 es el original de dany).
 
-### Bordado
+### Bordado sobre lino blanqueado
 
-Con el modo encendido el papel queda liso (solo el tinte cálido) y lo que se borda son las piezas. El fondo no lleva
-textura y las imágenes (las capturas de los casos) quedan como están. Antes el fondo imitaba una tela de lino; se
-quitó porque ensuciaba la lectura.
+Con el modo encendido el fondo toma una textura muy sutil de lino blanqueado (`#fcfcfb`, fibras desaturadas y trama suave para no ensuciar la lectura) y lo que se borda son las piezas. Las imágenes (las capturas de los casos) quedan como están.
 
 El hilo no es una raya punteada. Cada trazo se dibuja en cuatro capas con la luz arriba a la izquierda: la sombra que
 deja sobre el papel, el borde oscuro, el cuerpo y un brillo fino (`lib/thread.ts`). Donde una puntada entra en el papel
@@ -129,7 +126,7 @@ asoma el agujero de la aguja.
 
 | Pieza | Con el modo Sol |
 | --- | --- |
-| Fondo y cabecera | Papel liso con el tinte cálido. Sin textura |
+| Fondo y cabecera | Lino blanqueado (`#fcfcfb`): fibras muy suaves y cruce de hilos atenuado |
 | Divisores de sección (portada) | Un muestrario: cada sección se abre con un punto distinto en hilo ocre. Trabajo, cadeneta; lector, escapulario; Experiencia, espina; Formación, punto de cruz; Habilidades, mosca; Contacto, tallo; Fuentes, festón |
 | Otras líneas divisorias | Hilván en ocre. Hilo fino de lino entre filas de listas y tablas; pespunte en tinta bajo las cabeceras de tabla |
 | Recuadro de la gráfica de portada | Parche aplicado: orilla en festón ocre y un nudo francés azul en cada esquina |
