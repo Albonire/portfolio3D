@@ -24,7 +24,7 @@
   --color-stop: #9f1239;
 }
 
-/* Modo Sol (experimento): un tinte cálido sobre el papel, liso, con fundido. Las variables se registran como
+/* Modo Sol (experimento): lino blanqueado / papel de algodón (#fcfcfb) con fundido. Las variables se registran como
    colores para que la transición las pueda interpolar. El resto de la paleta no cambia. */
 @property --color-paper {
   syntax: "<color>";
@@ -50,12 +50,15 @@
 }
 
 html[data-sunny] {
-  --color-paper: #f7f1e3;
-  --color-wash: #eee7d6;
-  --color-rule: #ded6c2;
+  --color-paper: #fcfcfb;
+  /* Translúcido y muy ligero para que la trama del lino se vea a través sin manchar el fondo blanco. */
+  --color-wash: rgb(148 134 108 / 0.045);
+  --color-rule: #e3ddd0;
 }
 
-/* Capa de video del modo Sol: sombras de hojas mezcladas con la página (multiplicar: el blanco no cambia nada). */
+/* Capa de video del modo Sol: brightness/contrast llevan los tonos claros del video a blanco puro para que
+   mix-blend-mode: multiply solo proyecte las sombras de las hojas sin agrisar el papel. La máscara radial
+   suaviza el paso por la columna de lectura. */
 .sunny-layer {
   position: fixed;
   inset: 0;
@@ -65,6 +68,9 @@ html[data-sunny] {
   object-fit: cover;
   object-position: top;
   mix-blend-mode: multiply;
+  filter: brightness(1.06) contrast(1.2) saturate(0.75);
+  mask-image: radial-gradient(ellipse 75% 90% at 50% 48%, rgb(0 0 0 / 0.52) 0%, rgb(0 0 0 / 0.85) 62%, #000 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 90% at 50% 48%, rgb(0 0 0 / 0.52) 0%, rgb(0 0 0 / 0.85) 62%, #000 100%);
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
@@ -73,8 +79,8 @@ html[data-sunny] {
     visibility 0s linear 700ms;
 }
 .sunny-layer[data-on="true"] {
-  /* Intensidad del video: 1 es el original de dany (página gris y fría). 0,8 era el primer ajuste; 0,68 el segundo; 0,58 es el actual. */
-  opacity: 0.58;
+  /* Intensidad del video: 1 es el original de dany. Calibrado a 0,48 sobre el lino blanco para conservar las sombras sin agrisar el papel. */
+  opacity: 0.48;
   visibility: visible;
   transition:
     opacity 700ms cubic-bezier(0.23, 1, 0.32, 1),

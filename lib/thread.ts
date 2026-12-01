@@ -19,7 +19,7 @@ export const TONES: Record<Tone, { edge: string; core: string; sheen: string }> 
   slate: { edge: "#3b4a60", core: "#66768e", sheen: "#bcc7d6" },
   // Solo para la caída de la gráfica (el mismo papel que --color-stop).
   red: { edge: "#6b0c26", core: "#a3153d", sheen: "#ee7b9b" },
-  cream: { edge: "#bfb28e", core: "#f7f1e3", sheen: "#ffffff" },
+  cream: { edge: "#cfc5ac", core: "#fcfcfb", sheen: "#ffffff" },
 };
 export const SHADOW = "#3d2f14";
 export const HOLE = "#2a1f0c";

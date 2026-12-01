@@ -1,9 +1,9 @@
-/* Modo Sol: bordado. Con el modo encendido el papel queda liso y lo que se borda son las piezas: las líneas divisorias
-   son costuras (cada sección de la portada con un punto distinto, como en un muestrario), los recuadros van cosidos,
-   los botones son parches y la gráfica es un bordado. El fondo y las imágenes (capturas) no se tocan.
-   Todo cuelga de html[data-sunny] y de clases tx-* que no hacen nada con el modo apagado. Las teselas SVG vienen de
-   public/textile-tiles.css (scripts/textile/build.mjs), que components/Sunny.tsx pide al encender el modo.
-   Solo en pantalla: al imprimir, y con colores forzados, quedan las líneas normales. */
+/* Modo Sol: lino blanqueado y bordado. Con el modo encendido el fondo toma una textura sutil de tela blanca y lo
+   que se borda son las piezas: las líneas divisorias son costuras (cada sección de la portada con un punto distinto,
+   como en un muestrario), los recuadros van cosidos, los botones son parches y la gráfica es un bordado. Las imágenes
+   (capturas) no se tocan. Todo cuelga de html[data-sunny] y de clases tx-* que no hacen nada con el modo apagado. Las
+   teselas SVG vienen de public/textile-tiles.css (scripts/textile/build.mjs), que components/Sunny.tsx pide al encender
+   el modo. Solo en pantalla: al imprimir, y con colores forzados, quedan las líneas normales. */
 .tx-sol-only {
   display: none;
 }
@@ -11,6 +11,22 @@
 @media screen and (forced-colors: none) {
   html[data-sunny] {
     --tx-thread: #b8934a;
+
+    /* La tela: fibras muy suaves sobre blanco y el cruce de hilos atenuado, detrás del contenido. */
+    & body {
+      position: relative;
+      isolation: isolate;
+    }
+    & body::before,
+    & .tx-cloth::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: var(--tx-weave), var(--tx-linen);
+      opacity: 0.72;
+    }
 
     /* Costuras: la línea de 1 px se queda (transparente, para no mover nada) y encima va la costura. `round` hace
        que quepa un número entero de teselas: ninguna puntada queda cortada en el borde. */
@@ -191,10 +207,10 @@
       stroke-width: 4px;
       stroke-linejoin: round;
     }
-    /* Sumador: las compuertas son parches de fieltro (el festón lo dibuja el componente) y las cajas pierden el filo. */
+    /* Sumador: las compuertas son parches de fieltro claro (el festón lo dibuja el componente) y las cajas pierden el filo. */
     & .tx-gate {
       stroke: transparent;
-      fill: #efe5cd;
+      fill: #f4efe2;
     }
     & .tx-io {
       stroke: transparent;
@@ -207,7 +223,7 @@
       stroke: var(--color-accent-strong);
     }
 
-    /* Pasos de un flujo: retazos en dos tonos, cada uno con su orilla de festón. */
+    /* Pasos de un flujo: retazos en dos tonos suaves sobre el lino blanco, cada uno con su orilla de festón. */
     & .tx-patchwork {
       border-color: transparent;
       background-color: transparent;
@@ -217,10 +233,10 @@
       border: 1px solid transparent;
       margin: -1px;
       border-image: var(--tx-frame-patch) 10 / 10px / 0 round;
-      background-color: #f1e8d3;
+      background-color: rgb(148 134 108 / 0.04);
     }
     & .tx-patchwork > .tx-patch:nth-child(even) {
-      background-color: #ebe0c6;
+      background-color: rgb(148 134 108 / 0.085);
     }
 
     /* El interruptor: un botón de hueso de cuatro agujeros en su ojal. Va un poco más grande para que se lea. */

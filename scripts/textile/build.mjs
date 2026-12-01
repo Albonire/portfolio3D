@@ -20,6 +20,8 @@ const svg = (w, h, body, stretch = false) => {
   uid = 0;
   return `<svg xmlns='http://www.w3.org/2000/svg' width='${n(w)}' height='${n(h)}' viewBox='0 0 ${n(w)} ${n(h)}'${stretch ? " preserveAspectRatio='none'" : ""}><g fill='none' stroke-linecap='round' stroke-linejoin='round'>${body()}</g></svg>`;
 };
+// SVG sin grupo `fill='none'`: para texturas de fondo (fibras de lino y cruce de hilos).
+const rawSvg = (w, h, body) => `<svg xmlns='http://www.w3.org/2000/svg' width='${n(w)}' height='${n(h)}' viewBox='0 0 ${n(w)} ${n(h)}'>${body}</svg>`;
 const dataUrl = (markup) =>
   `url("data:image/svg+xml,${markup.replace(/%/g, "%25").replace(/#/g, "%23").replace(/</g, "%3C").replace(/>/g, "%3E")}")`;
 
@@ -412,7 +414,31 @@ function buttonTile() {
   });
 }
 
+// Lino blanqueado: dos ruidos estirados (fibras de la urdimbre y de la trama, muy tenues y desaturadas). El filtro
+// se rasteriza una vez por tesela.
+function linenTile() {
+  const fibre = (id, freq, seed) =>
+    `<filter id='${id}' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='2' seed='${seed}' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .48 0 0 0 0 .45 0 0 0 0 .40 .082 0 0 0 -.031'/></filter>`;
+  return rawSvg(
+    256,
+    256,
+    `${fibre("a", ".008 .42", 4)}${fibre("b", ".42 .008", 9)}<rect width='256' height='256' filter='url(#a)'/><rect width='256' height='256' filter='url(#b)'/>`,
+  );
+}
+
+// Cruce de hilos muy tenue (tafetán): cada hilo pasa una vez por encima y una por debajo sin generar moiré sobre texto.
+function weaveTile() {
+  return rawSvg(
+    6,
+    6,
+    `<g fill='#6b6356'><path d='M0 2.5h3v.5H0zM3 5.5h3v.5H3z' fill-opacity='.022'/><path d='M2.5 3h.5v3h-.5zM5.5 0h.5v3h-.5z' fill-opacity='.016'/></g>`,
+  );
+}
+
 const tiles = {
+  // Fondo de tela (lino blanqueado): fibras tenues y cruce de hilos casi imperceptible.
+  "tx-linen": linenTile(),
+  "tx-weave": weaveTile(),
   // Costuras. La principal es un hilván en ocre; la fina separa filas de una lista o de una tabla; el pespunte en
   // tinta va bajo las cabeceras de tabla.
   "tx-seam": seamTile(11, { length: 176, tone: "ochre", w: 2, stitch: [7, 10.5], gap: [3.6, 5.2] }),
