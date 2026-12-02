@@ -1,7 +1,7 @@
-/* Modo Sol: lino blanqueado y bordado escogido. El fondo toma una textura muy sutil de tela y solo se bordan tres
-   piezas pequeñas, escogidas porque aportan y se pueden hacer con detalle: el interruptor (un botón de hueso en su
-   ojal), la marca (la compuerta AND en pespunte) y la sección activa del menú (una costura azul). Lo demás (marcos,
-   divisores, botones, gráficas) queda limpio: la estética del sitio es mínima y el protagonista es la luz del video.
+/* Modo Sol: lino blanqueado y bordado escogido. El fondo toma una textura muy sutil de tela y se borda lo que aporta:
+   el interruptor (un botón de hueso en su ojal), la marca (la compuerta AND en pespunte), la sección activa del menú
+   (una costura azul) y el dibujo de las gráficas (la de precisión, el sumador y las barras del horario). Nunca
+   recuadros: marcos, divisores y botones quedan limpios, porque la estética del sitio es mínima.
    Todo cuelga de html[data-sunny] y de clases tx-* que no hacen nada con el modo apagado. Las teselas SVG vienen de
    public/textile-tiles.css (scripts/textile/build.mjs), que components/Sunny.tsx pide al encender el modo.
    Solo en pantalla: al imprimir, y con colores forzados, no se aplica. */
@@ -33,6 +33,26 @@
     }
     & .tx-sol-hide {
       display: none;
+    }
+
+    /* Gráficas bordadas (precisión y sumador, en sus componentes). Las etiquetas llevan un borde del color del papel
+       para que ninguna puntada les pase por debajo. */
+    & .tx-halo {
+      paint-order: stroke;
+      stroke: var(--color-paper);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    /* Barras del horario en punto raso: hilos paralelos y apretados, cada uno con su brillo. */
+    & .tx-satin {
+      background-color: transparent;
+      background-image: var(--tx-satin-slate);
+      background-size: auto 100%;
+      background-repeat: repeat-x;
+    }
+    & .tx-satin-navy {
+      background-image: var(--tx-satin-navy);
     }
 
     /* La sección que se está leyendo, en el menú: en vez de la raya, una costura azul en pespunte. */
