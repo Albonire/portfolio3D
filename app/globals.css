@@ -50,15 +50,22 @@
 }
 
 html[data-sunny] {
-  --color-paper: #fcfcfb;
-  /* Translúcido y muy ligero para que la trama del lino se vea a través sin manchar el fondo blanco. */
-  --color-wash: rgb(148 134 108 / 0.045);
-  --color-rule: #e3ddd0;
+  /* Papel cálido, como una hoja al sol de la tarde: un poco amarillento para que la luz del video se lea como luz. */
+  --color-paper: #f7f0e0;
+  /* Translúcido y muy ligero para que la trama del lino se vea a través. */
+  --color-wash: rgb(148 120 70 / 0.06);
+  --color-rule: #e2d8c3;
+  /* El gris atenuado, un poco más oscuro: bajo la sombra más oscura del video el original quedaba en 4,4 a 1 de
+     contraste (AA pide 4,5); este queda en 4,9. */
+  --color-muted: #3d4a5e;
 }
 
-/* Capa de video del modo Sol: brightness/contrast llevan los tonos claros del video a blanco puro para que
-   mix-blend-mode: multiply solo proyecte las sombras de las hojas sin agrisar el papel. La máscara radial
-   suaviza el paso por la columna de lectura. */
+/* Capa de video del modo Sol: sombras de hojas mezcladas con la página (multiply: el blanco no cambia nada).
+   El video original es muy plano (sus tonos van de 202, la sombra, a 245, la luz, sobre 255), así que sin ajuste
+   las sombras apenas oscurecen un 5 %. brightness(.65) contrast(4.5) estira ese rango: la luz queda en blanco
+   puro (no tiñe el papel) y la sombra baja a un tono medio. sepia la calienta, para que la sombra sea de hoja al
+   sol y no gris azulada. Como el video está encima de todo, también oscurece el texto en la sombra, así que el
+   contraste entre texto y fondo se conserva (medido: ver README). */
 .sunny-layer {
   position: fixed;
   inset: 0;
@@ -68,9 +75,7 @@ html[data-sunny] {
   object-fit: cover;
   object-position: top;
   mix-blend-mode: multiply;
-  filter: brightness(1.06) contrast(1.2) saturate(0.75);
-  mask-image: radial-gradient(ellipse 75% 90% at 50% 48%, rgb(0 0 0 / 0.52) 0%, rgb(0 0 0 / 0.85) 62%, #000 100%);
-  -webkit-mask-image: radial-gradient(ellipse 75% 90% at 50% 48%, rgb(0 0 0 / 0.52) 0%, rgb(0 0 0 / 0.85) 62%, #000 100%);
+  filter: brightness(0.65) contrast(4.5) sepia(0.5);
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
@@ -79,8 +84,8 @@ html[data-sunny] {
     visibility 0s linear 700ms;
 }
 .sunny-layer[data-on="true"] {
-  /* Intensidad del video: 1 es el original de dany. Calibrado a 0,48 sobre el lino blanco para conservar las sombras sin agrisar el papel. */
-  opacity: 0.48;
+  /* Intensidad del video. Con el filtro de arriba, 0,8 deja las sombras claras y nítidas sin tapar la lectura. */
+  opacity: 0.8;
   visibility: visible;
   transition:
     opacity 700ms cubic-bezier(0.23, 1, 0.32, 1),

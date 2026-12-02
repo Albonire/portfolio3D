@@ -1,18 +1,17 @@
-/* Modo Sol: lino blanqueado y bordado. Con el modo encendido el fondo toma una textura sutil de tela blanca y lo
-   que se borda son las piezas: las líneas divisorias son costuras (cada sección de la portada con un punto distinto,
-   como en un muestrario), los recuadros van cosidos, los botones son parches y la gráfica es un bordado. Las imágenes
-   (capturas) no se tocan. Todo cuelga de html[data-sunny] y de clases tx-* que no hacen nada con el modo apagado. Las
-   teselas SVG vienen de public/textile-tiles.css (scripts/textile/build.mjs), que components/Sunny.tsx pide al encender
-   el modo. Solo en pantalla: al imprimir, y con colores forzados, quedan las líneas normales. */
+/* Modo Sol: lino blanqueado y bordado escogido. El fondo toma una textura muy sutil de tela y solo se bordan tres
+   piezas pequeñas, escogidas porque aportan y se pueden hacer con detalle: el interruptor (un botón de hueso en su
+   ojal), la marca (la compuerta AND en pespunte) y la sección activa del menú (una costura azul). Lo demás (marcos,
+   divisores, botones, gráficas) queda limpio: la estética del sitio es mínima y el protagonista es la luz del video.
+   Todo cuelga de html[data-sunny] y de clases tx-* que no hacen nada con el modo apagado. Las teselas SVG vienen de
+   public/textile-tiles.css (scripts/textile/build.mjs), que components/Sunny.tsx pide al encender el modo.
+   Solo en pantalla: al imprimir, y con colores forzados, no se aplica. */
 .tx-sol-only {
   display: none;
 }
 
 @media screen and (forced-colors: none) {
   html[data-sunny] {
-    --tx-thread: #b8934a;
-
-    /* La tela: fibras muy suaves sobre blanco y el cruce de hilos atenuado, detrás del contenido. */
+    /* La tela: fibras muy suaves y el cruce de hilos atenuado, detrás del contenido. */
     & body {
       position: relative;
       isolation: isolate;
@@ -28,215 +27,21 @@
       opacity: 0.72;
     }
 
-    /* Costuras: la línea de 1 px se queda (transparente, para no mover nada) y encima va la costura. `round` hace
-       que quepa un número entero de teselas: ninguna puntada queda cortada en el borde. */
-    /* :where deja la regla base sin peso, para que cada sección y tx-fine / tx-ink puedan cambiar el punto. */
-    & :where(.tx-seam-t, .tx-seam-b, .tx-seam-y, .tx-seams > :not(:last-child)) {
-      --seam: var(--tx-seam);
-      background-image: var(--seam);
-      background-repeat: round no-repeat;
-      background-origin: border-box;
-    }
-    & .tx-seam-t {
-      border-top-color: transparent;
-      background-position: 0 0;
-    }
-    & :is(.tx-seam-b, .tx-seams > :not(:last-child)) {
-      border-bottom-color: transparent;
-      background-position: 0 100%;
-    }
-    & .tx-seam-y {
-      border-block-color: transparent;
-      background-image: var(--seam), var(--seam);
-      background-position:
-        0 0,
-        0 100%;
-    }
-    & :where(.tx-seams > :not(:last-child)) {
-      --seam: var(--tx-seam-fine);
-    }
-    & .tx-fine {
-      --seam: var(--tx-seam-fine);
-    }
-    & .tx-ink {
-      --seam: var(--tx-seam-ink);
-    }
-
-    /* El muestrario: un punto por sección. Cadeneta, escapulario, espina, punto de cruz, mosca, tallo y festón. */
-    & #work.tx-seam-t {
-      --seam: var(--tx-band-chain);
-    }
-    & #reader.tx-seam-t {
-      --seam: var(--tx-band-herringbone);
-    }
-    & #experience.tx-seam-t {
-      --seam: var(--tx-band-feather);
-    }
-    & #education.tx-seam-t {
-      --seam: var(--tx-band-cross);
-    }
-    & #skills.tx-seam-t {
-      --seam: var(--tx-band-fly);
-    }
-    & #contact.tx-seam-t {
-      --seam: var(--tx-band-stem);
-    }
-    & #sources.tx-seam-t {
-      --seam: var(--tx-band-blanket);
-    }
-
-    /* Marcos cosidos. El de la gráfica de portada va en festón, como un parche aplicado, con un nudo en cada esquina. */
-    & .tx-frame {
-      border-color: transparent;
-      border-image: var(--tx-frame) 11 / 11px / 0 round;
-    }
-    /* La zona de arrastre: un hilván (la costura provisional). Al arrastrar un archivo encima se cierra en pespunte azul. */
-    & .tx-drop {
-      border-color: transparent;
-      border-image: var(--tx-frame-drop) 12 / 12px / 3px round;
-    }
-    & .tx-drop[data-active="true"] {
-      border-image-source: var(--tx-frame-drop-on);
-    }
-    & .tx-frame-fine {
-      border-color: transparent;
-      border-image: var(--tx-frame-fine) 8 / 8px / 4px round;
-    }
-
-    /* Enlaces: el subrayado es una costura de verdad (va como fondo, bajo la línea del texto); al pasar el cursor se
-       cierra en pespunte azul. El relleno inferior baja la costura sin mover nada. */
-    & .underline {
-      text-decoration-line: none;
-      padding-bottom: 0.22em;
-      /* El margen negativo no afecta a un enlace dentro de un renglón, pero sí a uno que es una caja (un botón, un
-         enlace en una fila flexible): le quita la altura que el relleno le sumó. */
-      margin-bottom: -0.22em;
-      background-image: var(--tx-underline);
-      background-repeat: round no-repeat;
-      background-position: 0 100%;
-      background-size: auto 0.36em;
-    }
-    & :is(a, button).underline:hover,
-    & summary:hover .underline {
-      background-image: var(--tx-underline-on);
-    }
-    /* Los superíndices de las fuentes son demasiado pequeños para una costura: llevan una línea fina. */
-    & sup .underline {
-      padding-bottom: 0;
-      margin-bottom: 0;
-      background-image: none;
-      text-decoration-line: underline;
-      text-decoration-thickness: 1px;
-      text-decoration-color: var(--tx-thread);
-    }
-
-    /* La sección que se está leyendo, en el menú: en vez de la raya, una costura azul. */
-    & .tx-nav[aria-current] {
-      box-shadow: none;
-      background-image: var(--tx-underline-on);
-      background-repeat: round no-repeat;
-      background-position: 0 calc(100% - 1px);
-      background-size: auto 5px;
-    }
-
-    /* Viñetas: un nudo francés. */
-    & ul.list-disc {
-      list-style-image: var(--tx-knot);
-    }
-
-    /* Botón principal: un parche. Fondo de sarga azul y la orilla remallada con puntadas apretadas. */
-    & .tx-label {
-      position: relative;
-      border-radius: 4px;
-      background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.075) 0 1px, transparent 1px 3px);
-    }
-    & .tx-label::after {
-      content: "";
-      position: absolute;
-      inset: -2.5px;
-      border: 7px solid transparent;
-      border-image: var(--tx-merrow) 7 / 7px / 0 round;
-      pointer-events: none;
-    }
-
-    /* Barras de horario en punto raso: hilos paralelos y apretados. El carril es solo un hilván fino. */
-    & .tx-track {
-      border-color: transparent;
-      background-color: transparent;
-      border-image: var(--tx-frame-fine) 8 / 8px / 4px round;
-    }
-    & .tx-satin {
-      background-color: transparent;
-      background-image: var(--tx-satin-slate);
-      background-size: auto 100%;
-      background-repeat: repeat-x;
-    }
-    & .tx-satin-navy {
-      background-image: var(--tx-satin-navy);
-    }
-
-    /* "Ahora" en el horario: un alfiler de cabeza redonda clavado en el papel. */
-    & .tx-pin {
-      width: 1.5px;
-      background-image: linear-gradient(90deg, #475569, #e2e8f0 45%, #334155);
-      box-shadow: 1px 1px 1px rgb(61 47 20 / 0.28);
-    }
-    & .tx-pin::before {
-      content: "";
-      position: absolute;
-      top: -6px;
-      left: -2.75px;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-image: radial-gradient(circle at 34% 30%, #a9c0de 0 10%, #1f3a5f 46%, #12233b 100%);
-      box-shadow: 1px 1.5px 1.5px rgb(61 47 20 / 0.4);
-    }
-
-    /* Piezas SVG (gráfica, sumador, marca): con el modo encendido se dibuja el bordado y se oculta el trazo liso. */
+    /* Piezas SVG (la marca): con el modo encendido se dibuja el bordado y se oculta el trazo liso. */
     & .tx-sol-only {
       display: revert;
     }
     & .tx-sol-hide {
       display: none;
     }
-    /* Las etiquetas de la gráfica llevan un borde del color del papel para que ninguna puntada les pase por debajo. */
-    & .tx-halo {
-      paint-order: stroke;
-      stroke: var(--color-paper);
-      stroke-width: 4px;
-      stroke-linejoin: round;
-    }
-    /* Sumador: las compuertas son parches de fieltro claro (el festón lo dibuja el componente) y las cajas pierden el filo. */
-    & .tx-gate {
-      stroke: transparent;
-      fill: #f4efe2;
-    }
-    & .tx-io {
-      stroke: transparent;
-    }
-    /* Al pasar el cursor por una entrada apagada, su hilván toma el azul. */
-    & [role="switch"]:hover .tx-io-off [data-layer="core"] {
-      stroke: var(--color-accent);
-    }
-    & [role="switch"]:hover .tx-io-off [data-layer="edge"] {
-      stroke: var(--color-accent-strong);
-    }
 
-    /* Pasos de un flujo: retazos en dos tonos suaves sobre el lino blanco, cada uno con su orilla de festón. */
-    & .tx-patchwork {
-      border-color: transparent;
-      background-color: transparent;
-    }
-    /* El borde de 1 px que pide border-image se compensa con el margen, para que el retazo mida lo mismo. */
-    & .tx-patchwork > .tx-patch {
-      border: 1px solid transparent;
-      margin: -1px;
-      border-image: var(--tx-frame-patch) 10 / 10px / 0 round;
-      background-color: rgb(148 134 108 / 0.04);
-    }
-    & .tx-patchwork > .tx-patch:nth-child(even) {
-      background-color: rgb(148 134 108 / 0.085);
+    /* La sección que se está leyendo, en el menú: en vez de la raya, una costura azul en pespunte. */
+    & .tx-nav[aria-current] {
+      box-shadow: none;
+      background-image: var(--tx-underline-on);
+      background-repeat: round no-repeat;
+      background-position: 0 calc(100% - 1px);
+      background-size: auto 5px;
     }
 
     /* El interruptor: un botón de hueso de cuatro agujeros en su ojal. Va un poco más grande para que se lea. */
@@ -252,19 +57,6 @@
       background-image: var(--tx-button);
       background-size: 100% 100%;
       scale: 1.4;
-    }
-
-    /* Pie de página: una cenefa en punto de cruz con la compuerta AND de la marca, como la firma de un muestrario. */
-    & .tx-hem {
-      --seam: none;
-    }
-    & .tx-hem::before {
-      content: "";
-      display: block;
-      height: 38.4px;
-      background-image: var(--tx-cenefa);
-      background-repeat: round no-repeat;
-      background-position: 0 0;
     }
   }
 }
