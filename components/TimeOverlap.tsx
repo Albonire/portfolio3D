@@ -135,7 +135,7 @@ function Bar({ segments, className }: { segments: Interval[]; className: string 
       {segments.map(([from, to]) => (
         <span
           key={from}
-          className={`absolute inset-y-0 ${className}`}
+          className={`tx-satin absolute inset-y-0 ${className}`}
           style={{ left: `${(from / DAY) * 100}%`, width: `${((to - from) / DAY) * 100}%` }}
         />
       ))}
@@ -211,7 +211,7 @@ export default function TimeOverlap({ content, lang }: { content: OverlapContent
   const rows = [
     { key: "me", label: content.rows.me, offset: view?.meOffset ?? -300, segments: view?.me ?? [], color: "bg-muted/60" },
     { key: "you", label: content.rows.you, offset: view?.youOffset ?? null, segments: view?.you ?? [], color: "bg-muted/60" },
-    { key: "both", label: content.rows.both, offset: null, segments: view?.both ?? [], color: "bg-accent" },
+    { key: "both", label: content.rows.both, offset: null, segments: view?.both ?? [], color: "tx-satin-navy bg-accent" },
   ];
 
   return (

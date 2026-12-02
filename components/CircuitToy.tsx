@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import type { CircuitFigure } from "@/content/types";
+import { KNOT_THREAD, hash, knotPath, segPath, stitchLine, type Seg } from "@/lib/thread";
+import { useSunny } from "./Sunny";
+import Thread from "./Thread";
 
 // Sumador completo: dos medios sumadores (XOR + AND) y una OR para el acarreo, el mismo circuito
 // de las capturas de CircuitBreve. Los cables toman el color del valor que llevan.
@@ -21,22 +24,54 @@ function evaluate(a: Bit, b: Bit, c: Bit) {
   return { x1, a1, a2, sum, cout };
 }
 
-function Wire({ d, on }: { d: string; on: boolean }) {
+// Modo Sol: se bordan los cables (pespunte azul si llevan un 1, hilván suelto y gris si llevan un 0), con puntadas
+// enteras en cada tramo recto, y los empalmes, que son nudos franceses. Las cajas (compuertas, entradas y salidas)
+// quedan lisas: el bordado va en el dibujo, no en recuadros.
+type Sewn = { sunny: boolean };
+
+// Los cables solo usan M, H y V: se parten en tramos rectos para que ninguna puntada doble una esquina.
+function wireSegs(d: string): Seg[] {
+  const out: Seg[] = [];
+  let x = 0;
+  let y = 0;
+  for (const [, cmd, a, b] of d.matchAll(/([MHV])\s*([\d.]+)(?:\s+([\d.]+))?/g)) {
+    if (cmd === "M") [x, y] = [Number(a), Number(b)];
+    else if (cmd === "H") out.push([x, y, (x = Number(a)), y]);
+    else out.push([x, y, x, (y = Number(a))]);
+  }
+  return out;
+}
+const sewWire = (d: string, on: boolean) =>
+  segPath(
+    wireSegs(d).flatMap(([x1, y1, x2, y2], i) =>
+      stitchLine(x1, y1, x2, y2, on ? { length: 9, gap: 3.5, wobble: 0.3, seed: i } : { length: 5.2, gap: 6.2, wobble: 0.3, seed: i }),
+    ),
+  );
+
+function Wire({ d, on, sunny }: { d: string; on: boolean } & Sewn) {
   return (
-    <path
-      d={d}
-      fill="none"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={on ? 2.5 : 1.5}
-      className={on ? "stroke-accent" : "stroke-muted opacity-40"}
-      style={{ transition: "stroke 150ms, stroke-width 150ms, opacity 150ms" }}
-    />
+    <>
+      <path
+        d={d}
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={on ? 2.5 : 1.5}
+        className={`tx-sol-hide ${on ? "stroke-accent" : "stroke-muted opacity-40"}`}
+        style={{ transition: "stroke 150ms, stroke-width 150ms, opacity 150ms" }}
+      />
+      {sunny && <Thread className={`tx-sol-only ${on ? "" : "opacity-60"}`} d={sewWire(d, on)} tone={on ? "navy" : "slate"} w={on ? 2.5 : 1.6} shadow={on ? 0.3 : 0.18} />}
+    </>
   );
 }
 
-function Dot({ cx, cy, on }: { cx: number; cy: number; on: boolean }) {
-  return <circle cx={cx} cy={cy} r={3.5} className={on ? "fill-accent" : "fill-muted opacity-40"} />;
+function Dot({ cx, cy, on, sunny }: { cx: number; cy: number; on: boolean } & Sewn) {
+  return (
+    <>
+      <circle cx={cx} cy={cy} r={3.5} className={`tx-sol-hide ${on ? "fill-accent" : "fill-muted opacity-40"}`} />
+      {sunny && <Thread className="tx-sol-only" d={knotPath(cx, cy, 4, hash(cx, cy) * 6.28)} tone={on ? "navy" : "slate"} w={4 * KNOT_THREAD} shadow={0.34} />}
+    </>
+  );
 }
 
 function Gate({ x, y, label, on }: { x: number; y: number; label: string; on: boolean }) {
@@ -60,6 +95,7 @@ function Gate({ x, y, label, on }: { x: number; y: number; label: string; on: bo
 }
 
 export default function CircuitToy({ figure }: { figure: CircuitFigure }) {
+  const sunny = useSunny();
   const [bits, setBits] = useState<[Bit, Bit, Bit]>([1, 1, 0]);
   const [a, b, c] = bits;
   const v = evaluate(a, b, c);
@@ -87,18 +123,18 @@ export default function CircuitToy({ figure }: { figure: CircuitFigure }) {
         <div className="overflow-x-auto">
           <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={figure.label} className="h-auto w-full min-w-[30rem]">
             {/* cables */}
-            <Wire on={a === 1} d="M80 48 H160 M112 48 V130 H160" />
-            <Wire on={b === 1} d="M80 124 H96 V68 H160 M96 124 V150 H160" />
-            <Wire on={v.x1 === 1} d="M230 58 H280 V170 H340 M280 70 H340" />
-            <Wire on={v.a1 === 1} d="M230 140 H460 V148 H500" />
-            <Wire on={c === 1} d="M80 236 H310 V90 H340 M310 190 H340" />
-            <Wire on={v.a2 === 1} d="M410 180 H460 V172 H500" />
-            <Wire on={v.sum === 1} d="M410 80 H600" />
-            <Wire on={v.cout === 1} d="M570 160 H600" />
-            <Dot cx={112} cy={48} on={a === 1} />
-            <Dot cx={96} cy={124} on={b === 1} />
-            <Dot cx={280} cy={70} on={v.x1 === 1} />
-            <Dot cx={310} cy={190} on={c === 1} />
+            <Wire sunny={sunny} on={a === 1} d="M80 48 H160 M112 48 V130 H160" />
+            <Wire sunny={sunny} on={b === 1} d="M80 124 H96 V68 H160 M96 124 V150 H160" />
+            <Wire sunny={sunny} on={v.x1 === 1} d="M230 58 H280 V170 H340 M280 70 H340" />
+            <Wire sunny={sunny} on={v.a1 === 1} d="M230 140 H460 V148 H500" />
+            <Wire sunny={sunny} on={c === 1} d="M80 236 H310 V90 H340 M310 190 H340" />
+            <Wire sunny={sunny} on={v.a2 === 1} d="M410 180 H460 V172 H500" />
+            <Wire sunny={sunny} on={v.sum === 1} d="M410 80 H600" />
+            <Wire sunny={sunny} on={v.cout === 1} d="M570 160 H600" />
+            <Dot sunny={sunny} cx={112} cy={48} on={a === 1} />
+            <Dot sunny={sunny} cx={96} cy={124} on={b === 1} />
+            <Dot sunny={sunny} cx={280} cy={70} on={v.x1 === 1} />
+            <Dot sunny={sunny} cx={310} cy={190} on={c === 1} />
 
             {/* compuertas */}
             <Gate x={160} y={36} label="XOR" on={v.x1 === 1} />
@@ -131,7 +167,7 @@ export default function CircuitToy({ figure }: { figure: CircuitFigure }) {
                   height={34}
                   rx={3}
                   strokeWidth={1.5}
-                  className={input.value === 1 ? "fill-accent stroke-accent" : "fill-paper stroke-muted hover:stroke-accent"}
+                  className={`${input.value === 1 ? "fill-accent stroke-accent" : "fill-paper stroke-muted hover:stroke-accent"}`}
                   style={{ transition: "fill 150ms, stroke 150ms" }}
                 />
                 <text x={20} y={input.cy + 5} className={`font-mono ${input.value === 1 ? "fill-paper" : "fill-ink"}`} fontSize="14">
@@ -156,7 +192,7 @@ export default function CircuitToy({ figure }: { figure: CircuitFigure }) {
                   height={34}
                   rx={3}
                   strokeWidth={1.5}
-                  className={out.value === 1 ? "fill-accent stroke-accent" : "fill-paper stroke-muted"}
+                  className={`${out.value === 1 ? "fill-accent stroke-accent" : "fill-paper stroke-muted"}`}
                   style={{ transition: "fill 150ms, stroke 150ms" }}
                 />
                 <text x={612} y={out.cy + 5} className={`font-mono ${out.value === 1 ? "fill-paper" : "fill-ink"}`} fontSize="14">

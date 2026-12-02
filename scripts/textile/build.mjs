@@ -1,5 +1,5 @@
 // Genera public/textile-tiles.css: las teselas SVG del modo Sol (la textura del lino, la costura de la sección activa
-// del menú, el ojal y el botón del interruptor), como variables CSS con URL de datos. El archivo no va en el CSS del sitio:
+// del menú, el punto raso de las barras del horario, el ojal y el botón del interruptor), como variables CSS con URL de datos. El archivo no va en el CSS del sitio:
 // components/Sunny.tsx lo pide la primera vez que se enciende el modo.
 //
 // Lo "hecho a mano" sale de aquí. Cada puntada lleva un largo, una separación y una inclinación distintos, tomados de
@@ -9,7 +9,7 @@
 // Uso: npm run textile   (Node 22.18 o más: importa lib/thread.ts sin compilar)
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { HOLE, SHADOW, between, layerColor, mulberry32, threadLayers } from "../../lib/thread.ts";
+import { HOLE, SHADOW, TONES, between, layerColor, mulberry32, threadLayers } from "../../lib/thread.ts";
 
 const n = (v) => String(Math.round(v * 10) / 10).replace(/^(-?)0\./, "$1.");
 const n2 = (v) => String(Math.round(v * 100) / 100).replace(/^(-?)0\./, "$1.");
@@ -106,6 +106,28 @@ function buttonTile() {
   });
 }
 
+// Punto raso: hilos paralelos y apretados, cada uno con su caída y su brillo. Para las barras del horario.
+function satinTile(seed, { width = 110, height = 20, tone, pitch = 2.2 }) {
+  const rand = mulberry32(seed);
+  const count = Math.round(width / pitch);
+  const p = width / count;
+  const t = TONES[tone];
+  let edge = "";
+  let core = "";
+  let sheen = "";
+  for (let i = 0; i < count; i++) {
+    const x = i * p + p / 2;
+    const y0 = p / 2 + between(rand, 0, 0.8);
+    const y1 = height - p / 2 - between(rand, 0, 0.8);
+    const lean = between(rand, -0.25, 0.25);
+    edge += `M${n(x)} ${n(y0)}L${n(x + lean)} ${n(y1)}`;
+    core += `M${n2(x - p * 0.08)} ${n(y0)}L${n2(x + lean - p * 0.08)} ${n(y1)}`;
+    const s0 = height * between(rand, 0.16, 0.34);
+    sheen += `M${n2(x - p * 0.14)} ${n(s0)}L${n2(x + lean * 0.4 - p * 0.14)} ${n(s0 + height * between(rand, 0.14, 0.34))}`;
+  }
+  return svg(width, height, () => `<path d='${edge}' stroke='${t.edge}' stroke-width='${n2(p * 1.02)}'/><path d='${core}' stroke='${t.core}' stroke-width='${n2(p * 0.72)}'/><path d='${sheen}' stroke='${t.sheen}' stroke-opacity='.5' stroke-width='${n2(p * 0.3)}'/>`);
+}
+
 // Lino blanqueado: dos ruidos estirados (fibras de la urdimbre y de la trama, muy tenues y desaturadas). El filtro
 // se rasteriza una vez por tesela.
 function linenTile() {
@@ -133,6 +155,9 @@ const tiles = {
   "tx-weave": weaveTile(),
   // Sección activa del menú: pespunte azul.
   "tx-underline-on": underlineTile(33, { length: 34, tone: "navy", w: 1.6, stitch: [6.4, 9], gap: [1.9, 2.4] }),
+  // Barras del horario en punto raso.
+  "tx-satin-navy": satinTile(17, { tone: "navy" }),
+  "tx-satin-slate": satinTile(19, { tone: "slate" }),
   // El interruptor.
   "tx-buttonhole": buttonholeTile(43),
   "tx-button": buttonTile(),
