@@ -50,11 +50,11 @@
 }
 
 html[data-sunny] {
-  /* Papel cálido, apenas crema, para que la luz del video se lea como luz sin teñir la página de amarillo. */
-  --color-paper: #f8f4ea;
+  /* Papel casi blanco, con un punto cálido, para que la luz del video se lea como luz sin teñir la página de amarillo. */
+  --color-paper: #f9f7f2;
   /* Translúcido y muy ligero para que la trama del lino se vea a través. */
-  --color-wash: rgb(140 120 85 / 0.055);
-  --color-rule: #e3dccd;
+  --color-wash: rgb(120 110 90 / 0.05);
+  --color-rule: #e4e0d6;
   /* El gris atenuado, un poco más oscuro: bajo la sombra más oscura del video el original quedaba en 4,4 a 1 de
      contraste (AA pide 4,5); este queda en 4,9. */
   --color-muted: #3d4a5e;
@@ -62,8 +62,8 @@ html[data-sunny] {
 
 /* Capa de video del modo Sol: sombras de hojas mezcladas con la página (multiply: el blanco no cambia nada).
    El video original es muy plano (sus tonos van de 202, la sombra, a 245, la luz, sobre 255), así que sin ajuste
-   las sombras apenas oscurecen un 5 %. brightness(.7) contrast(3.6) estira ese rango: la luz queda en blanco
-   puro (no tiñe el papel) y la sombra baja a un tono medio. sepia(.3) la calienta un poco, para que la sombra sea de hoja al
+   las sombras apenas oscurecen un 5 %. brightness(.8) contrast(2.2) estira ese rango: la luz queda en blanco
+   puro (no tiñe el papel) y la sombra baja a un tono medio. sepia(.15) la entibia apenas, para que la sombra sea de hoja al
    sol y no gris azulada. Como el video está encima de todo, también oscurece el texto en la sombra, así que el
    contraste entre texto y fondo se conserva (medido: ver README). */
 .sunny-layer {
@@ -75,7 +75,7 @@ html[data-sunny] {
   object-fit: cover;
   object-position: top;
   mix-blend-mode: multiply;
-  filter: brightness(0.7) contrast(3.6) sepia(0.3);
+  filter: brightness(0.8) contrast(2.2) sepia(0.15);
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
@@ -84,8 +84,8 @@ html[data-sunny] {
     visibility 0s linear 700ms;
 }
 .sunny-layer[data-on="true"] {
-  /* Intensidad del video. Con el filtro de arriba, 0,66 deja las sombras nítidas sin oscurecer ni saturar la página. */
-  opacity: 0.66;
+  /* Intensidad del video. Con el filtro de arriba, 0,5 deja las sombras visibles sin oscurecer ni saturar la página (en pantallas reales el video corre con fotogramas más oscuros que el primero). */
+  opacity: 0.5;
   visibility: visible;
   transition:
     opacity 700ms cubic-bezier(0.23, 1, 0.32, 1),
