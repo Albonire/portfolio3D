@@ -25,8 +25,8 @@ components/Header.tsx, Section.tsx, Inline.tsx, ExternalLink.tsx, Mark.tsx, Lang
 components/NavSpy.tsx           marca en el menú la sección que se está leyendo (aria-current)
 components/CaseFigure.tsx       figuras de los casos (gráfica, sumador, flujo, captura)
 components/Sunny.tsx            modo Sol: interruptor, video de sombras y sonido (ver "Modo Sol")
-components/Thread.tsx           modo Sol: un trazo SVG dibujado como hilo, en capas
-app/textile.css                 modo Sol: las reglas del bordado (costuras, marcos cosidos, parches). Solo actúa con el modo encendido
+components/Thread.tsx           modo Sol: un trazo SVG dibujado como hilo, en capas (la marca)
+app/textile.css                 modo Sol: el lino y el bordado escogido (interruptor, marca, sección activa). Solo actúa con el modo encendido
 public/textile-tiles.css        teselas SVG del bordado. Archivo generado (npm run textile); se pide al encender el modo
 lib/                            idiomas, constantes del sitio, lib/refs.ts (numeración de fuentes), lib/resume.ts
                                 (análisis del texto de un PDF, lógica pura sin DOM), lib/thread.ts (el hilo del bordado:
@@ -114,64 +114,49 @@ es de otra persona. **Antes de publicar el sitio con este modo hay que cambiarlo
 su autor.** El video no se pide hasta encender el modo, con movimiento reducido queda quieto en su primer fotograma y
 al apagarlo se pausa y se oculta.
 
-La intensidad del video es la opacidad de `.sunny-layer[data-on="true"]` en `app/globals.css` (0,48 sobre lino blanco `#fcfcfb`; con 1 es el original de dany).
+### El video
 
-### Bordado sobre lino blanqueado
+El video original es muy plano: sus tonos van de 202 (sombra) a 245 (luz) sobre 255, así que tal cual apenas oscurece la
+página un 5 %. `.sunny-layer` en `app/globals.css` lo corrige con `filter: brightness(0.65) contrast(4.5) sepia(0.5)`:
+la luz queda en blanco puro (no tiñe el papel), la sombra baja a un tono medio y se calienta, para que se lea como sombra
+de hojas al sol y no como un gris azulado. La intensidad es la opacidad de `.sunny-layer[data-on="true"]` (0,8). Sin
+máscara: el video se ve igual en toda la pantalla.
 
-Con el modo encendido el fondo toma una textura muy sutil de lino blanqueado (`#fcfcfb`, fibras desaturadas y trama suave para no ensuciar la lectura) y lo que se borda son las piezas. Las imágenes (las capturas de los casos) quedan como están.
+El papel del modo es cálido (`#f7f0e0`). Como el video va encima de todo, también oscurece el texto que cae en la
+sombra, así que el contraste se mantiene. Medido en la sombra más oscura: texto normal 5,3 a 1 y texto atenuado 4,9 a 1
+(para eso el gris atenuado se oscurece un poco en este modo, `--color-muted: #3d4a5e`; con el de siempre quedaba en 4,4).
+
+### Lino y bordado escogido
+
+El fondo lleva una textura muy sutil de lino (fibras tenues y el cruce de los hilos). El bordado se reservó para tres
+piezas pequeñas, escogidas porque aportan y se pueden hacer con detalle. Todo lo demás (marcos, divisores, botones,
+enlaces, gráficas, sumador, horario) queda limpio: la estética del sitio es mínima y lo que lleva el modo es la luz.
+
+| Pieza | Con el modo Sol |
+| --- | --- |
+| Interruptor | Un botón de hueso de cuatro agujeros, cosido en cruz, en su ojal |
+| Marca | La compuerta AND en pespunte azul |
+| Sección activa del menú | Una costura azul en pespunte en vez de la raya |
 
 El hilo no es una raya punteada. Cada trazo se dibuja en cuatro capas con la luz arriba a la izquierda: la sombra que
 deja sobre el papel, el borde oscuro, el cuerpo y un brillo fino (`lib/thread.ts`). Donde una puntada entra en el papel
 asoma el agujero de la aguja.
 
-| Pieza | Con el modo Sol |
-| --- | --- |
-| Fondo y cabecera | Lino blanqueado (`#fcfcfb`): fibras muy suaves y cruce de hilos atenuado |
-| Divisores de sección (portada) | Un muestrario: cada sección se abre con un punto distinto en hilo ocre. Trabajo, cadeneta; lector, escapulario; Experiencia, espina; Formación, punto de cruz; Habilidades, mosca; Contacto, tallo; Fuentes, festón |
-| Otras líneas divisorias | Hilván en ocre. Hilo fino de lino entre filas de listas y tablas; pespunte en tinta bajo las cabeceras de tabla |
-| Recuadro de la gráfica de portada | Parche aplicado: orilla en festón ocre y un nudo francés azul en cada esquina |
-| Zona de arrastre del lector | Hilván (la costura provisional). Al arrastrar un archivo encima se cierra en pespunte azul |
-| Vista previa del PDF, selector de zona horaria | Marco de hilván fino |
-| Pasos de un flujo | Retazos de fieltro en dos tonos alternos, cada uno con su orilla de festón |
-| Botones principales | Parche: fondo de sarga azul y la orilla remallada con puntadas apretadas |
-| Enlaces | El subrayado es una costura en hilván ocre; al pasar el cursor se cierra en pespunte azul. La sección activa del menú lleva esa misma costura azul |
-| Viñetas | Nudos franceses |
-| Gráfica de precisión | Rejilla en hilván fino, línea en pespunte azul con puntadas enteras entre mediciones (las tandas posteriores, en hilván suelto), cada medición un nudo francés (la caída, en rojo), la medición elegida rodeada por una estrella de puntadas y el área bajo la curva en punto de cruz sombreado con dos madejas de azul |
-| Sumador | Cables bordados (pespunte azul si llevan 1, hilván gris si llevan 0), empalmes en nudo francés, compuertas como parches de fieltro con festón y entradas y salidas como etiquetas cosidas |
-| Barras de horario | Punto raso (hilos paralelos y apretados, cada uno con su brillo); "ahora" es un alfiler |
-| Marca | La compuerta AND en pespunte |
-| Interruptor | Un botón de hueso de cuatro agujeros en su ojal |
-| Pie de página | Cenefa en punto de cruz con la compuerta AND de la marca, como la firma de un muestrario |
-
 Cómo está hecho:
 
-- `app/textile.css` tiene todas las reglas, bajo `html[data-sunny]` y dentro de `@media screen and (forced-colors: none)`:
-  al imprimir o con colores forzados quedan las líneas normales. Las clases `tx-*` del marcado son solo ganchos: con
-  el modo apagado no hacen nada.
-- El bordado no mueve nada. La línea de 1 px sigue ahí, transparente, y la costura va como imagen de fondo; el
-  subrayado cosido compensa con margen el relleno que lo baja. Lo único que crece es el pie, por la cenefa. Está medido:
-  la posición de los elementos es la misma con el modo apagado y encendido.
-- `public/textile-tiles.css` trae las teselas SVG como URL de datos (unos 48 KB, 12 KB comprimidos). No va en el CSS
-  del sitio: `components/Sunny.tsx` lo pide la primera vez que se enciende el modo, así quien no lo usa no lo descarga.
-  Lo genera `npm run textile` (`scripts/textile/build.mjs`, que importa `lib/thread.ts`; hace falta Node 22.18 o más):
-  cada puntada lleva un largo, una separación y una inclinación distintos, tomados de un generador con semilla fija,
-  así que no parece hecho a máquina y sale igual cada vez.
-- Los tonos de hilo están en `TONES`, en `lib/thread.ts`: el azul marino del sitio, dos azules más claros para sombrear,
-  ocre y lino para las costuras, y rojo solo para la caída de la gráfica.
-- Las piezas SVG (gráfica, sumador, marca) usan `components/Thread.tsx`, que dibuja un camino con las capas del hilo.
-  En la gráfica y el sumador el bordado solo se calcula con el modo encendido; el trazo liso sigue en el marcado y es
-  el que se imprime.
-- El relleno de la gráfica se calcula en `components/AccuracyChart.tsx` (`stitchFill`). Las cruces van enteras sobre
-  una cuadrícula (la curva se resuelve en escalera, como en un bordado) y se aclaran al alejarse de la línea: cruces
-  en azul medio, luego en azul claro, medias puntadas y puntadas sueltas. Detrás de cada texto marcado con `data-cut`
-  no se borda (ni pasa la rejilla): se mide el texto real.
-- El cambio de modo se hace con un fundido de toda la página (View Transitions, `toggle()` en `components/Sunny.tsx`),
-  porque CSS no sabe interpolar una línea hacia una costura. Sin esa API, o con movimiento reducido, el cambio es directo.
+- `app/textile.css` tiene las reglas, bajo `html[data-sunny]` y dentro de `@media screen and (forced-colors: none)`. Las
+  clases `tx-*` del marcado son solo ganchos: con el modo apagado no hacen nada.
+- `public/textile-tiles.css` trae las teselas SVG como URL de datos (unos 5 KB). No va en el CSS del sitio:
+  `components/Sunny.tsx` lo pide la primera vez que se enciende el modo. Lo genera `npm run textile`
+  (`scripts/textile/build.mjs`, que importa `lib/thread.ts`; hace falta Node 22.18 o más), con semilla fija.
+- La marca usa `components/Thread.tsx`, que dibuja un camino con las capas del hilo.
+- El cambio de modo se hace con un fundido de toda la página (View Transitions, `toggle()` en `components/Sunny.tsx`).
+  Sin esa API, o con movimiento reducido, el cambio es directo.
 - Si el modo venía encendido (recarga, cambio de idioma), un guion al empezar el `<body>` pone el atributo y pide las
-  teselas antes de pintar (`SUNNY_BOOT` en `lib/sunny.ts`). Sin él la página aparecía en claro y saltaba a Sol al hidratar.
+  teselas antes de pintar (`SUNNY_BOOT` en `lib/sunny.ts`).
 
-Antes el área bajo la curva llevaba una trama de puntos de media tinta (shader `HalftoneDots` de Paper Shaders). El
-bordado la reemplaza; el componente y la dependencia se quitaron y siguen en el historial de git.
+Antes el modo bordaba casi todo (divisores, marcos, botones, la gráfica en punto de cruz, el sumador, el pie). Se quitó
+porque recargaba una estética que debe ser limpia; sigue en el historial de git (PR #9).
 
 Con el modo encendido también suena un bosque de cigarras higurashi de Japón (`public/audio/cigarras.mp3`, 1,8 MB, loop con
 fundido cruzado ya hecho; recodificado desde el archivo que aportó el dueño). Se reproduce con Web Audio (bucle sin hueco), con
